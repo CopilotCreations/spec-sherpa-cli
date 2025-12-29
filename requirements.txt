@@ -1,0 +1,11 @@
+# Core dependencies (no unnecessary dependencies as per requirements)
+# The core application has no external dependencies
+
+# Optional LLM support
+openai>=1.0.0
+
+# Development dependencies
+pytest>=7.0.0
+pytest-cov>=4.0.0
+mypy>=1.0.0
+ruff>=0.1.0
