@@ -59,15 +59,37 @@ class MockLLMProvider(LLMProvider):
     """
     
     def rephrase_question(self, question: Question, context: str) -> str:
-        """Return the original question text."""
+        """Return the original question text without modification.
+
+        Args:
+            question: The original question.
+            context: Context from previous answers (unused in mock).
+
+        Returns:
+            The original question text unchanged.
+        """
         return question.text
-    
+
     def summarize_answer(self, answer: Answer) -> str:
-        """Return the original answer text."""
+        """Return the original answer text without modification.
+
+        Args:
+            answer: The answer to summarize.
+
+        Returns:
+            The original answer text unchanged.
+        """
         return answer.text
-    
+
     def generate_spec_summary(self, spec: Specification) -> str:
-        """Generate a simple summary from the specification."""
+        """Generate a simple summary from the specification.
+
+        Args:
+            spec: The specification to summarize.
+
+        Returns:
+            A basic summary string containing the idea.
+        """
         return f"Specification for: {spec.idea}"
 
 
@@ -89,7 +111,14 @@ class OpenAIProvider(LLMProvider):
         self._client: Optional[object] = None
     
     def _get_client(self) -> object:
-        """Get or create the OpenAI client."""
+        """Get or create the OpenAI client.
+
+        Returns:
+            The OpenAI client instance.
+
+        Raises:
+            ImportError: If the openai package is not installed.
+        """
         if self._client is None:
             try:
                 from openai import OpenAI
@@ -118,7 +147,15 @@ class OpenAIProvider(LLMProvider):
         return response.choices[0].message.content.strip()  # type: ignore
     
     def rephrase_question(self, question: Question, context: str) -> str:
-        """Rephrase a question using OpenAI."""
+        """Rephrase a question using OpenAI.
+
+        Args:
+            question: The original question to rephrase.
+            context: Context from previous answers to inform rephrasing.
+
+        Returns:
+            Rephrased question text, or original text if API unavailable.
+        """
         if not self.api_key:
             return question.text
         
@@ -136,7 +173,14 @@ Provide only the rephrased question, nothing else."""
             return question.text
     
     def summarize_answer(self, answer: Answer) -> str:
-        """Summarize an answer using OpenAI."""
+        """Summarize an answer using OpenAI.
+
+        Args:
+            answer: The answer to summarize.
+
+        Returns:
+            Summarized answer text, or original if too short or API unavailable.
+        """
         if not self.api_key or len(answer.text) < 50:
             return answer.text
         
@@ -151,7 +195,14 @@ Provide only the summary, nothing else."""
             return answer.text
     
     def generate_spec_summary(self, spec: Specification) -> str:
-        """Generate a specification summary using OpenAI."""
+        """Generate a specification summary using OpenAI.
+
+        Args:
+            spec: The specification to summarize.
+
+        Returns:
+            Executive summary text, or basic summary if API unavailable.
+        """
         if not self.api_key:
             return f"Specification for: {spec.idea}"
         
@@ -186,7 +237,11 @@ class LLMInterface:
     
     @property
     def provider(self) -> LLMProvider:
-        """Get the current LLM provider."""
+        """Get the current LLM provider.
+
+        Returns:
+            The current LLM provider instance.
+        """
         return self._provider
     
     def set_provider(self, provider: LLMProvider) -> None:
